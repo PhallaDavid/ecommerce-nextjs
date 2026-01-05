@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTranslation } from "@/contexts/TranslationContext";
 
 declare global {
   interface Window {
@@ -38,6 +39,7 @@ export function SignupForm({
   className,
   ...props
 }: React.ComponentPropsWithoutRef<"div">) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -57,13 +59,13 @@ export function SignupForm({
     const initializeGoogleAuth = () => {
       if (typeof window !== "undefined" && window.google) {
         window.google.accounts.oauth2.initTokenClient({
-          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
+          client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "754125838074-i52gs9af4i6smro1jm4jlgs3ep15ac8v.apps.googleusercontent.com",
           scope: "openid email profile",
           callback: async (response: GoogleAuthResponse) => {
             if (response.access_token) {
               await handleGoogleLogin(response.access_token);
             } else {
-              toast.error("Google authentication failed");
+              toast.error(t("googleAuthFailed"));
             }
           },
         });
@@ -93,7 +95,7 @@ export function SignupForm({
     const password_confirmation = formData.get("confirm-password") as string;
 
     if (password !== password_confirmation) {
-      setError("Passwords do not match");
+      setError(t("passwordsDoNotMatch"));
       setLoading(false);
       return;
     }
@@ -123,15 +125,12 @@ export function SignupForm({
           "registrationStatus",
           JSON.stringify({
             type: "success",
-            message:
-              "Account created successfully! Please check your email for verification.",
-            action: "We've sent a verification code to your email.",
+            message: t("accountCreatedSuccess"),
+            action: t("weveSentVerification"),
             showOnAllPages: true,
           })
         );
-        toast.success(
-          "Account created successfully! Please check your email for verification."
-        );
+        toast.success(t("accountCreatedSuccess"));
         router.push("/verify");
       } else {
         // Store registration failure status for all pages
@@ -139,16 +138,15 @@ export function SignupForm({
           "registrationStatus",
           JSON.stringify({
             type: "error",
-            message: result.message || "Registration failed",
-            action:
-              "Please try again or contact support if the problem persists.",
+            message: result.message || t("registrationFailed"),
+            action: t("networkError"),
             showOnAllPages: true,
           })
         );
-        toast.error(result.message || "Registration failed");
+        toast.error(result.message || t("registrationFailed"));
       }
     } catch (err) {
-      toast.error("Network error. Please try again.");
+      toast.error(t("networkError"));
     } finally {
       setLoading(false);
     }
@@ -173,7 +171,7 @@ export function SignupForm({
         // Check verify_status
         if (result.user && result.user.verify_status === "pending") {
           localStorage.setItem("verificationEmail", result.user.email);
-          toast.info("Please verify your email before logging in.");
+          toast.info(t("pleaseVerifyEmail"));
           router.push("/verify");
         } else {
           // Store token and user to localStorage
@@ -185,8 +183,8 @@ export function SignupForm({
             "loginStatus",
             JSON.stringify({
               type: "success",
-              message: "Login successful!",
-              action: "Welcome back to R4kie.",
+              message: t("loginSuccessful"),
+              action: t("welcomeBack"),
               showOnAllPages: true,
             })
           );
@@ -196,14 +194,14 @@ export function SignupForm({
             new CustomEvent("userLogin", { detail: result.user })
           );
 
-          toast.success("Login successful!");
+          toast.success(t("loginSuccessful"));
           router.push("/");
         }
       } else {
-        toast.error(result.message || "Google authentication failed");
+        toast.error(result.message || t("googleAuthFailed"));
       }
     } catch (err) {
-      toast.error("Network error. Please try again.");
+      toast.error(t("networkError"));
     } finally {
       setGoogleLoading(false);
     }
@@ -255,17 +253,17 @@ export function SignupForm({
               </div>
               <span className="sr-only">Acme Inc.</span>
             </a>
-            <h1 className="text-xl font-bold">Create Account</h1>
+            <h1 className="text-xl font-bold">{t("createAccount")}</h1>
             <div className="text-center text-sm">
-              Already have an account?{" "}
+              {t("alreadyHaveAccount")}{" "}
               <Link href="/signin" className="underline underline-offset-4">
-                Sign in
+                {t("signIn")}
               </Link>
             </div>
           </div>
           <div className="flex flex-col gap-6">
             <div className="grid gap-2">
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name">{t("fullName")}</Label>
               <Input
                 id="name"
                 name="name"
@@ -275,7 +273,7 @@ export function SignupForm({
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("email")}</Label>
               <Input
                 id="email"
                 name="email"
@@ -285,7 +283,7 @@ export function SignupForm({
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("password")}</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -308,13 +306,13 @@ export function SignupForm({
                     <Eye className="h-4 w-4" />
                   )}
                   <span className="sr-only">
-                    {showPassword ? "Hide password" : "Show password"}
+                    {showPassword ? t("hidePassword") : t("showPassword")}
                   </span>
                 </Button>
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="confirm-password">Confirm Password</Label>
+              <Label htmlFor="confirm-password">{t("confirmPassword")}</Label>
               <div className="relative">
                 <Input
                   id="confirm-password"
@@ -344,15 +342,15 @@ export function SignupForm({
                     <Eye className="h-4 w-4" />
                   )}
                   <span className="sr-only">
-                    {showConfirmPassword ? "Hide password" : "Show password"}
+                    {showConfirmPassword ? t("hidePassword") : t("showPassword")}
                   </span>
                 </Button>
               </div>
               {passwordsMatch && (
-                <p className="text-sm text-green-600">Passwords match ✓</p>
+                <p className="text-sm text-green-600">{t("passwordsMatch")} ✓</p>
               )}
               {passwordsDoNotMatch && (
-                <p className="text-sm text-red-600">Passwords do not match</p>
+                <p className="text-sm text-red-600">{t("passwordsDoNotMatch")}</p>
               )}
             </div>
             {error && (
@@ -363,12 +361,12 @@ export function SignupForm({
               className="w-full"
               disabled={loading || !!passwordsDoNotMatch}
             >
-              {loading ? "Creating Account..." : "Sign Up"}
+              {loading ? t("creatingAccount") : t("signUp")}
             </Button>
           </div>
           <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
             <span className="relative z-10 bg-background px-2 text-muted-foreground">
-              Or
+              {t("or")}
             </span>
           </div>
           <Button
@@ -384,13 +382,13 @@ export function SignupForm({
                 fill="currentColor"
               />
             </svg>
-            {googleLoading ? "Signing up..." : "Continue with Google"}
+            {googleLoading ? t("signingUp") : t("continueWithGoogle")}
           </Button>
         </div>
       </form>
       <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary  ">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
-        and <a href="#">Privacy Policy</a>.
+        {t("byClickingContinue")} <a href="#">{t("termsOfServiceLink")}</a>{" "}
+        {t("and")} <a href="#">{t("privacyPolicyLink")}</a>.
       </div>
     </div>
   );

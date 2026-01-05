@@ -34,8 +34,8 @@ export function BannerCarousel() {
           throw new Error('Failed to fetch banners');
         }
         const result = await response.json();
-        // API returns direct array of banners
-        setBanners(Array.isArray(result) ? result : []);
+        // API returns banners in data field
+        setBanners(Array.isArray(result.data) ? result.data : []);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An error occurred');
       } finally {
@@ -118,7 +118,7 @@ export function BannerCarousel() {
                   </div>
                 )}
                 <div className="absolute inset-0  bg-opacity-40 flex items-center justify-center">
-                  <h2 className="text-white font-stretch-50% text-xl md:text-3xl lg:text-4xl font-bold text-center px-4 max-w-4xl">
+                  <h2 className="text-white font-stretch-50% text-lg md:text-xl lg:text-2xl xl:text-3xl font-bold text-center px-4 max-w-4xl">
                     {banner.title}
                   </h2>
                 </div>
@@ -127,18 +127,7 @@ export function BannerCarousel() {
           ))}
         </CarouselContent>
       </Carousel>
-      <div className="flex justify-center mt-4 space-x-2">
-        {banners.map((_, index) => (
-          <button
-            key={index}
-            className={`w-3 h-3 rounded-full transition-colors ${
-              index === current ? 'bg-white' : 'bg-white/50'
-            }`}
-            onClick={() => api?.scrollTo(index)}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
-      </div>
+      {/* Hidden banner dots - removed for cleaner UI */}
     </div>
   );
 }

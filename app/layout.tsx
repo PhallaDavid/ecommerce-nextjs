@@ -1,16 +1,46 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Noto_Sans_Khmer } from "next/font/google";
+// Uncomment the line below and comment out Noto_Sans_Khmer if you have Hunuman font files
+// import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Header } from "@/components/header";
-import { BannerCarousel } from "@/components/banner-carousel";
+import { TranslationProvider } from "@/contexts/TranslationContext";
+import { AdminLayoutWrapper } from "@/components/admin-layout-wrapper";
 import { Toaster } from "@/components/ui/sonner";
+import { FontProvider } from "@/components/font-provider";
 import Script from "next/script";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
 });
+
+// Option 1: Using Noto Sans Khmer from Google Fonts (current setup)
+const notoSansKhmer = Noto_Sans_Khmer({
+  subsets: ["khmer"],
+  variable: "--font-khmer",
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+});
+
+// Option 2: Using Hunuman font from local files (uncomment if you have the font files)
+// Place Hunuman font files in the /public/fonts/ directory
+// const hunuman = localFont({
+//   src: [
+//     {
+//       path: "./public/fonts/Hunuman-Regular.ttf",
+//       weight: "400",
+//       style: "normal",
+//     },
+//     {
+//       path: "./public/fonts/Hunuman-Bold.ttf",
+//       weight: "700",
+//       style: "normal",
+//     },
+//   ],
+//   variable: "--font-khmer",
+//   display: "swap",
+// });
 
 export const metadata: Metadata = {
   title: "Shopify",
@@ -24,16 +54,20 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${notoSansKhmer.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          <Header />
-          {children}
-          <Toaster />
+          <TranslationProvider>
+            <FontProvider />
+            <AdminLayoutWrapper>
+              {children}
+            </AdminLayoutWrapper>
+            <Toaster />
+          </TranslationProvider>
         </ThemeProvider>
         <Script
           src="https://accounts.google.com/gsi/client"

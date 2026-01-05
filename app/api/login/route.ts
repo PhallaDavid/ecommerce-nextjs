@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
       }
     } catch (err) {
       return NextResponse.json({
-        message: 'Unable to connect to authentication server',
+        message: 'Wronge email or password ',
       }, { status: 500 });
     }
 
